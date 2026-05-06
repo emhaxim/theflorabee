@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Flora Bee — Artisan Floristry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blush: #FBEAF0;
+    --blush-mid: #F4C0D1;
+    --pink: #ED93B1;
+    --rose: #D4537E;
+    --deep: #993556;
+    --plum: #4B1528;
+    --cream: #FDF8F5;
+    --warm: #F7EFE8;
+    --text: #2C1A20;
+    --muted: #7A5060;
+    --gold: #BA7517;
+    --gold-light: #FAEEDA;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--rose);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid var(--rose);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.5;
+    transition: transform 0.35s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  body:hover .cursor-ring.expanded { width: 48px; height: 48px; opacity: 0.3; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.5rem 4rem;
+    background: transparent;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(253,248,245,0.95);
+    padding: 1rem 4rem;
+    border-bottom: 0.5px solid var(--blush-mid);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 68px;
+    font-weight: 400;
+    color: var(--plum);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-size: 11px; letter-spacing: 0.25em;
+    text-transform: uppercase; font-weight: 300;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--rose); }
+  .nav-cta {
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; font-weight: 300;
+    color: var(--deep);
+    border: 0.5px solid var(--deep);
+    padding: 8px 20px;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .nav-cta:hover { background: var(--deep); color: var(--cream); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem 4rem;
+    position: relative; z-index: 2;
+  }
+  .hero-eyebrow {
+    font-size: 10px; letter-spacing: 0.45em;
+    text-transform: uppercase; color: var(--rose);
+    font-weight: 300; margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(72px, 9vw, 116px);
+    font-weight: 300;
+    color: var(--plum);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.35s ease forwards;
+  }
+  .hero-title span { color: var(--rose); display: block; }
+  .hero-desc {
+    font-size: 15px; line-height: 1.8;
+    color: var(--muted); font-weight: 300;
+    max-width: 340px;
+    margin-top: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.55s ease forwards;
+  }
+  .hero-actions {
+    display: flex; gap: 1.5rem; align-items: center;
+    margin-top: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s ease forwards;
+  }
+  .btn-primary {
+    background: var(--plum);
+    color: var(--blush);
+    padding: 14px 32px;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px; letter-spacing: 0.25em;
+    text-transform: uppercase; font-weight: 300;
+    text-decoration: none;
+    transition: background 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--deep); }
+  .btn-ghost {
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    font-weight: 300; text-decoration: none;
+    border-bottom: 0.5px solid var(--blush-mid);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--rose); border-color: var(--rose); }
+
+  .hero-right {
+    position: relative;
+    background: var(--blush);
+    overflow: hidden;
+  }
+  .hero-floral-bg {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-floral-bg svg { width: 100%; height: 100%; }
+
+  .hero-badge {
+    position: absolute; bottom: 3rem; right: 3rem;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 0.5px solid var(--deep);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    animation: spin 18s linear infinite;
+  }
+  .hero-badge-inner {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 13px;
+    color: var(--deep); line-height: 1.3;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--plum);
+    padding: 14px 0;
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    white-space: nowrap;
+    animation: marquee 22s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 16px;
+    color: var(--blush-mid); font-weight: 300;
+    padding: 0 2rem;
+    flex-shrink: 0;
+  }
+  .marquee-dot { color: var(--rose); font-style: normal; }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* OFFERINGS */
+  .section { padding: 7rem 4rem; }
+  .section-label {
+    font-size: 10px; letter-spacing: 0.45em;
+    text-transform: uppercase; color: var(--rose);
+    font-weight: 300; margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 5vw, 58px);
+    font-weight: 300; color: var(--plum);
+    line-height: 1.1; letter-spacing: 0.01em;
+  }
+  .section-title em { font-style: italic; color: var(--rose); }
+
+  .offerings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    margin-top: 4rem;
+    background: var(--blush-mid);
+  }
+  .offering-card {
+    background: var(--cream);
+    padding: 2.5rem 2rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .offering-card:hover { background: var(--blush); }
+  .offering-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    height: 2px; width: 0;
+    background: var(--rose);
+    transition: width 0.4s ease;
+  }
+  .offering-card:hover::before { width: 100%; }
+  .offering-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px; font-weight: 300;
+    color: var(--blush-mid); line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .offering-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; font-weight: 400;
+    color: var(--plum); margin-bottom: 0.75rem;
+  }
+  .offering-desc {
+    font-size: 13px; color: var(--muted);
+    line-height: 1.7; font-weight: 300;
+  }
+
+  /* FEATURED */
+  .featured { background: var(--warm); padding: 7rem 4rem; }
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr 0.8fr;
+    grid-template-rows: auto auto;
+    gap: 1.5px;
+    margin-top: 4rem;
+    background: var(--blush-mid);
+  }
+  .product-card {
+    background: var(--cream);
+    padding: 2rem;
+    transition: background 0.25s;
+  }
+  .product-card:hover { background: var(--blush); }
+  .product-card.large { grid-row: span 2; padding: 2.5rem; }
+  .product-visual {
+    width: 100%; aspect-ratio: 1;
+    background: var(--blush);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .product-visual svg { width: 70%; height: 70%; }
+  .product-visual.large { aspect-ratio: auto; height: 280px; border-radius: 4px; }
+  .product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 400; color: var(--plum);
+    margin-bottom: 4px;
+  }
+  .product-price {
+    font-size: 12px; letter-spacing: 0.15em;
+    color: var(--gold); font-weight: 300;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials { padding: 7rem 4rem; }
+  .testimonials-inner {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; margin-top: 4rem;
+  }
+  .testimonial {
+    border-top: 0.5px solid var(--blush-mid);
+    padding-top: 1.5rem;
+  }
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px; color: var(--blush-mid);
+    line-height: 1; margin-bottom: 0.5rem;
+  }
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 18px;
+    line-height: 1.6; color: var(--plum);
+    margin-bottom: 1rem;
+  }
+  .quote-author {
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: var(--plum);
+    padding: 6rem 4rem;
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 2rem;
+  }
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: clamp(36px, 5vw, 56px);
+    font-weight: 300; color: var(--blush);
+    max-width: 500px; line-height: 1.15;
+  }
+  .btn-light {
+    background: var(--blush);
+    color: var(--plum);
+    padding: 14px 36px;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px; letter-spacing: 0.25em;
+    text-transform: uppercase; font-weight: 400;
+    text-decoration: none; white-space: nowrap;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-light:hover { background: var(--blush-mid); }
+
+  /* FOOTER */
+  footer {
+    background: var(--warm);
+    padding: 4rem 4rem 2rem;
+    border-top: 0.5px solid var(--blush-mid);
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 36px;
+    font-weight: 300; color: var(--plum);
+    margin-bottom: 1rem;
+  }
+  .footer-tagline {
+    font-size: 13px; color: var(--muted);
+    font-weight: 300; line-height: 1.7;
+    max-width: 240px;
+  }
+  .footer-col-title {
+    font-size: 10px; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--rose);
+    font-weight: 300; margin-bottom: 1rem;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .footer-links a {
+    font-size: 13px; color: var(--muted);
+    font-weight: 300; text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--rose); }
+  .footer-bottom {
+    border-top: 0.5px solid var(--blush-mid);
+    padding-top: 1.5rem;
+    display: flex; justify-content: space-between;
+    align-items: center;
+  }
+  .footer-copy {
+    font-size: 11px; color: var(--muted);
+    font-weight: 300; letter-spacing: 0.05em;
+  }
+  .footer-social { display: flex; gap: 1.5rem; }
+  .footer-social a {
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .footer-social a:hover { color: var(--rose); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.25rem 2rem; }
+    nav.scrolled { padding: 0.75rem 2rem; }
+    .nav-links { display: none; }
+    .hero {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      background: linear-gradient(160deg, var(--blush) 0%, var(--cream) 60%);
+      position: relative;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, var(--blush-mid) 0%, transparent 65%);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .hero-right { display: none; }
+    .hero-left { padding: 4.5rem 2rem 3rem; justify-content: flex-start; }
+    .section, .featured, .testimonials, .cta-banner, footer { padding-left: 2rem; padding-right: 2rem; }
+    .offerings-grid { grid-template-columns: 1fr; }
+    .featured-grid { grid-template-columns: 1fr 1fr; }
+    .product-card.large { grid-row: span 1; }
+    .testimonials-inner { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .cta-banner { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">The Flora Bee</a>
+  <ul class="nav-links">
+    <li><a href="#offerings">Collections</a></li>
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#shop" class="nav-cta">Order Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Artisan Floristry · Rawalpindi</p>
+    <h1 class="hero-title">
+      Where<br>
+      <span>flowers</span>
+      bloom.
+    </h1>
+    <p class="hero-desc">Handcrafted bouquets and arrangements made with seasonal blooms, designed for every moment that deserves beauty.</p>
+    <div class="hero-actions">
+      <a href="#shop" class="btn-primary">Explore Bouquets</a>
+      <a href="#about" class="btn-ghost">Our story</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-floral-bg">
+      <svg viewBox="0 0 600 700" xmlns="http://www.w3.org/2000/svg">
+        <!-- Large background petals -->
+        <ellipse cx="300" cy="200" rx="120" ry="180" fill="#F4C0D1" opacity="0.5" transform="rotate(-20 300 200)"/>
+        <ellipse cx="380" cy="320" rx="100" ry="160" fill="#ED93B1" opacity="0.35" transform="rotate(15 380 320)"/>
+        <ellipse cx="200" cy="350" rx="90" ry="150" fill="#F4C0D1" opacity="0.4" transform="rotate(30 200 350)"/>
+        <!-- Stem -->
+        <path d="M300 680 Q295 500 300 350" stroke="#97C459" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M300 550 Q260 500 230 490" stroke="#97C459" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M300 480 Q340 440 365 430" stroke="#97C459" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Leaves -->
+        <ellipse cx="235" cy="490" rx="30" ry="14" fill="#639922" opacity="0.8" transform="rotate(-30 235 490)"/>
+        <ellipse cx="362" cy="432" rx="28" ry="12" fill="#639922" opacity="0.8" transform="rotate(25 362 432)"/>
+        <!-- Center flower -->
+        <circle cx="300" cy="300" r="40" fill="#993556"/>
+        <ellipse cx="300" cy="220" rx="35" ry="55" fill="#D4537E" opacity="0.9"/>
+        <ellipse cx="370" cy="255" rx="35" ry="55" fill="#D4537E" opacity="0.85" transform="rotate(60 370 255)"/>
+        <ellipse cx="370" cy="345" rx="35" ry="55" fill="#ED93B1" opacity="0.85" transform="rotate(120 370 345)"/>
+        <ellipse cx="300" cy="380" rx="35" ry="55" fill="#D4537E" opacity="0.9" transform="rotate(180 300 380)"/>
+        <ellipse cx="230" cy="345" rx="35" ry="55" fill="#ED93B1" opacity="0.85" transform="rotate(240 230 345)"/>
+        <ellipse cx="230" cy="255" rx="35" ry="55" fill="#D4537E" opacity="0.85" transform="rotate(300 230 255)"/>
+        <circle cx="300" cy="300" r="25" fill="#4B1528"/>
+        <circle cx="300" cy="300" r="12" fill="#FAEEDA"/>
+        <!-- Small accent flowers -->
+        <circle cx="160" cy="180" r="18" fill="#993556" opacity="0.7"/>
+        <ellipse cx="160" cy="148" rx="14" ry="22" fill="#D4537E" opacity="0.8"/>
+        <ellipse cx="185" cy="163" rx="14" ry="22" fill="#ED93B1" opacity="0.8" transform="rotate(60 185 163)"/>
+        <ellipse cx="185" cy="197" rx="14" ry="22" fill="#D4537E" opacity="0.7" transform="rotate(120 185 197)"/>
+        <ellipse cx="160" cy="212" rx="14" ry="22" fill="#ED93B1" opacity="0.8" transform="rotate(180 160 212)"/>
+        <ellipse cx="135" cy="197" rx="14" ry="22" fill="#D4537E" opacity="0.7" transform="rotate(240 135 197)"/>
+        <ellipse cx="135" cy="163" rx="14" ry="22" fill="#ED93B1" opacity="0.8" transform="rotate(300 135 163)"/>
+        <circle cx="160" cy="180" r="8" fill="#4B1528" opacity="0.8"/>
+        <!-- Dots -->
+        <circle cx="450" cy="150" r="5" fill="#D4537E" opacity="0.5"/>
+        <circle cx="130" cy="450" r="4" fill="#D4537E" opacity="0.4"/>
+        <circle cx="480" cy="480" r="6" fill="#993556" opacity="0.3"/>
+        <circle cx="80" cy="280" r="3" fill="#D4537E" opacity="0.5"/>
+        <circle cx="520" cy="300" r="4" fill="#F4C0D1" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="hero-badge">
+      <div class="hero-badge-inner">Est.<br>2024</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Seasonal Bouquets <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Wedding Arrangements <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Same-Day Delivery <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Bespoke Designs <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Fresh Daily Blooms <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Gift Wrapping <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Seasonal Bouquets <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Wedding Arrangements <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Same-Day Delivery <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Bespoke Designs <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Fresh Daily Blooms <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Gift Wrapping <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- OFFERINGS -->
+<section class="section" id="offerings">
+  <div class="reveal">
+    <p class="section-label">What we offer</p>
+    <h2 class="section-title">Every occasion,<br><em>a bouquet</em> for it.</h2>
+  </div>
+  <div class="offerings-grid reveal">
+    <div class="offering-card">
+      <div class="offering-num">01</div>
+      <div class="offering-name">Bridal & Wedding</div>
+      <p class="offering-desc">Bespoke bridal bouquets and venue arrangements crafted to match your vision, from intimate ceremonies to grand celebrations.</p>
+    </div>
+    <div class="offering-card">
+      <div class="offering-num">02</div>
+      <div class="offering-name">Everyday Blooms</div>
+      <p class="offering-desc">Fresh daily arrangements to brighten a home, a desk, or someone's day. Available for walk-in and same-day delivery.</p>
+    </div>
+    <div class="offering-card">
+      <div class="offering-num">03</div>
+      <div class="offering-name">Gift Bouquets</div>
+      <p class="offering-desc">Thoughtfully wrapped seasonal bouquets for birthdays, anniversaries, and all the moments in between.</p>
+    </div>
+    <div class="offering-card">
+      <div class="offering-num">04</div>
+      <div class="offering-name">Subscription Boxes</div>
+      <p class="offering-desc">Weekly or bi-weekly flower deliveries curated by season — a standing appointment with beauty at your door.</p>
+    </div>
+    <div class="offering-card">
+      <div class="offering-num">05</div>
+      <div class="offering-name">Event Florals</div>
+      <p class="offering-desc">Centrepieces, arches, and installations for corporate events, baby showers, and private gatherings.</p>
+    </div>
+    <div class="offering-card">
+      <div class="offering-num">06</div>
+      <div class="offering-name">Dried & Preserved</div>
+      <p class="offering-desc">Everlasting arrangements using dried pampas, lavender, and preserved blooms — beauty that stays for months.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SHOP -->
+<section class="featured" id="shop">
+  <div class="reveal">
+    <p class="section-label">In bloom now</p>
+    <h2 class="section-title">This season's<br><em>favourites.</em></h2>
+  </div>
+  <div class="featured-grid reveal">
+    <div class="product-card large">
+      <div class="product-visual large">
+        <svg viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="150" cy="90" rx="55" ry="75" fill="#D4537E" opacity="0.85"/>
+          <ellipse cx="210" cy="118" rx="50" ry="72" fill="#ED93B1" opacity="0.8" transform="rotate(55 210 118)"/>
+          <ellipse cx="205" cy="190" rx="50" ry="72" fill="#D4537E" opacity="0.8" transform="rotate(110 205 190)"/>
+          <ellipse cx="150" cy="218" rx="55" ry="72" fill="#ED93B1" opacity="0.85" transform="rotate(180 150 218)"/>
+          <ellipse cx="95" cy="190" rx="50" ry="72" fill="#D4537E" opacity="0.8" transform="rotate(250 95 190)"/>
+          <ellipse cx="90" cy="118" rx="50" ry="72" fill="#ED93B1" opacity="0.8" transform="rotate(305 90 118)"/>
+          <circle cx="150" cy="154" r="35" fill="#4B1528"/>
+          <circle cx="150" cy="154" r="16" fill="#FAEEDA"/>
+          <path d="M150 280 Q148 220 150 154" stroke="#3B6D11" stroke-width="3" fill="none"/>
+          <ellipse cx="120" cy="230" rx="22" ry="10" fill="#639922" transform="rotate(-25 120 230)"/>
+        </svg>
+      </div>
+      <div class="product-name">Garden Rose Bouquet</div>
+      <div class="product-price">From PKR 2,800</div>
+    </div>
+    <div class="product-card">
+      <div class="product-visual">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="22" fill="#993556"/>
+          <ellipse cx="60" cy="28" rx="20" ry="28" fill="#D4537E" opacity="0.9"/>
+          <ellipse cx="87" cy="44" rx="20" ry="28" fill="#F4C0D1" opacity="0.85" transform="rotate(60 87 44)"/>
+          <ellipse cx="87" cy="76" rx="20" ry="28" fill="#D4537E" opacity="0.8" transform="rotate(120 87 76)"/>
+          <ellipse cx="60" cy="92" rx="20" ry="28" fill="#F4C0D1" opacity="0.9" transform="rotate(180 60 92)"/>
+          <ellipse cx="33" cy="76" rx="20" ry="28" fill="#D4537E" opacity="0.8" transform="rotate(240 33 76)"/>
+          <ellipse cx="33" cy="44" rx="20" ry="28" fill="#F4C0D1" opacity="0.85" transform="rotate(300 33 44)"/>
+          <circle cx="60" cy="60" r="10" fill="#FAEEDA"/>
+        </svg>
+      </div>
+      <div class="product-name">Blush Peonies</div>
+      <div class="product-price">From PKR 1,900</div>
+    </div>
+    <div class="product-card">
+      <div class="product-visual">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="35" rx="18" ry="28" fill="#EF9F27" opacity="0.9"/>
+          <ellipse cx="82" cy="48" rx="18" ry="28" fill="#BA7517" opacity="0.8" transform="rotate(55 82 48)"/>
+          <ellipse cx="82" cy="72" rx="18" ry="28" fill="#EF9F27" opacity="0.85" transform="rotate(110 82 72)"/>
+          <ellipse cx="60" cy="85" rx="18" ry="28" fill="#BA7517" opacity="0.9" transform="rotate(180 60 85)"/>
+          <ellipse cx="38" cy="72" rx="18" ry="28" fill="#EF9F27" opacity="0.85" transform="rotate(250 38 72)"/>
+          <ellipse cx="38" cy="48" rx="18" ry="28" fill="#BA7517" opacity="0.8" transform="rotate(305 38 48)"/>
+          <circle cx="60" cy="60" r="16" fill="#633806"/>
+          <circle cx="60" cy="60" r="7" fill="#FAEEDA"/>
+        </svg>
+      </div>
+      <div class="product-name">Sunflower Wrap</div>
+      <div class="product-price">From PKR 1,200</div>
+    </div>
+    <div class="product-card">
+      <div class="product-visual">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="40" cy="55" rx="14" ry="22" fill="#AFA9EC" opacity="0.9" transform="rotate(-20 40 55)"/>
+          <ellipse cx="60" cy="40" rx="14" ry="22" fill="#7F77DD" opacity="0.85"/>
+          <ellipse cx="80" cy="55" rx="14" ry="22" fill="#AFA9EC" opacity="0.9" transform="rotate(20 80 55)"/>
+          <ellipse cx="75" cy="75" rx="14" ry="22" fill="#7F77DD" opacity="0.8" transform="rotate(45 75 75)"/>
+          <ellipse cx="45" cy="75" rx="14" ry="22" fill="#AFA9EC" opacity="0.85" transform="rotate(-45 45 75)"/>
+          <circle cx="60" cy="62" r="14" fill="#534AB7"/>
+          <circle cx="60" cy="62" r="6" fill="#EEEDFE"/>
+          <path d="M60 110 Q58 88 60 62" stroke="#3B6D11" stroke-width="2.5" fill="none"/>
+        </svg>
+      </div>
+      <div class="product-name">Lavender Dreams</div>
+      <div class="product-price">From PKR 1,500</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="about">
+  <div class="reveal">
+    <p class="section-label">Kind words</p>
+    <h2 class="section-title">Loved by<br><em>our customers.</em></h2>
+  </div>
+  <div class="testimonials-inner reveal">
+    <div class="testimonial">
+      <div class="quote-mark">"</div>
+      <p class="quote-text">The bridal bouquet was everything I dreamed of. Every bloom was perfect and the arrangement lasted beautifully through the whole day.</p>
+      <p class="quote-author">— Zara Ahmed, Bride</p>
+    </div>
+    <div class="testimonial">
+      <div class="quote-mark">"</div>
+      <p class="quote-text">I ordered a weekly subscription and it has completely transformed my home. The flowers are always fresh, always stunning.</p>
+      <p class="quote-author">— Nadia Khan, Islamabad</p>
+    </div>
+    <div class="testimonial">
+      <div class="quote-mark">"</div>
+      <p class="quote-text">The Flora Bee did the arrangements for our office event — everyone kept asking who the florist was. Absolutely magical work.</p>
+      <p class="quote-author">— Sana Malik, Corporate Client</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-banner" id="contact">
+  <h2 class="cta-title">Ready to send something <em>beautiful?</em></h2>
+  <a href="tel:+923001234567" class="btn-light">Order Today</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">The Flora Bee</div>
+      <p class="footer-tagline">Artisan floristry rooted in beauty, crafted for every moment that matters.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Shop</p>
+      <ul class="footer-links">
+        <li><a href="#">Bouquets</a></li>
+        <li><a href="#">Bridal</a></li>
+        <li><a href="#">Subscriptions</a></li>
+        <li><a href="#">Gifts</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">About</p>
+      <ul class="footer-links">
+        <li><a href="#">Our story</a></li>
+        <li><a href="#">The studio</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Contact</p>
+      <ul class="footer-links">
+        <li><a href="#">sophia@floree.com</a></li>
+        <li><a href="#">+92 300 123 4567</a></li>
+        <li><a href="#">Saddar, Rawalpindi</a></li>
+        <li><a href="#">floree.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2024 The Flora Bee. All rights reserved.</span>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">Facebook</a>
+      <a href="#">WhatsApp</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('expanded'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('expanded'));
+  });
+
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
